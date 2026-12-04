@@ -8,10 +8,9 @@ Download from [Releases](https://github.com/intercarve/rolecall-releases/release
 
 | File | For |
 | --- | --- |
-| `rolecall-linux-<arch>-qt.AppImage` | Linux with KDE Plasma or another Qt desktop (needs Qt 6.4+) |
+| `rolecall-linux-<arch>-qt.AppImage` | Linux with KDE Plasma or another Qt desktop (needs Qt 6.10+) |
 | `rolecall-linux-<arch>-gtk.AppImage` | Linux with GNOME or another GTK desktop (needs GTK 4 and libadwaita 1.9+) |
 | `rolecall-linux-<arch>.AppImage` | Linux, any desktop (draws its own widgets) |
-| `rolecall-macos-universal.dmg` | macOS (Apple silicon and Intel) |
 | `rolecall-windows-amd64.zip` | Windows |
 | `rolecall-browser-extension.zip` | The optional browser extension |
 
