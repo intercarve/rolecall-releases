@@ -278,6 +278,18 @@ says why), and 2 when no tray app runs on the host.
 - **No tray icon on Linux.** See the note about the StatusNotifierItem host
   under the AppImage install.
 
+## Report a problem
+
+Open an issue in [this repository's issues](https://github.com/intercarve/rolecall-releases/issues),
+or choose **About → Report an issue** in rolecall. Give:
+
+- the version and system from rolecall's About page;
+- what you did, what you expected, and what happened, with the exact message;
+- for a slow sign-in, the lines from **Settings → Recent sign-ins**.
+
+Issues are public. Before you post, replace account IDs, user names, profile
+names and email addresses with placeholders, because anyone can read them.
+
 ## Checking a download
 
 `SHA256SUMS` lists every file's checksum. With it and the file in the same
