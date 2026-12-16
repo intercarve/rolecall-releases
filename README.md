@@ -1,8 +1,35 @@
 # rolecall releases
 
 Builds of **rolecall**, which keeps your AWS sign-in sessions in the system
-tray and on the command line. This repository holds only the releases; installed
-copies of rolecall check here for updates.
+tray and on the command line. This repository holds the releases and this
+guide; installed copies of rolecall check here for updates.
+
+## What rolecall does
+
+rolecall is a tray app and command-line tool for people who work in many AWS
+accounts. It reads your `~/.aws/config`, and shows every console sign-in
+profile (`aws login`) and IAM Identity Center (SSO) session with its state.
+With one click, it signs you in, checks who you are signed in as, or signs you
+out.
+
+- **See every session at a glance:** signed in, expired, or signed in as the
+  wrong identity (for example root, because the browser reused a root console
+  session).
+- **Pin identities.** Say which account and IAM user a profile must use.
+  rolecall rejects any other sign-in and logs it out again.
+- **One login per account in your password manager.** rolecall tags the
+  sign-in URL with the account ID, so your password manager offers the
+  matching login instead of every AWS login you have.
+- **Manage profiles** in the app: add, edit and delete console sign-in
+  profiles, SSO sessions and SSO profiles. rolecall signs a profile out before
+  it deletes or changes it, and keeps a backup of every change.
+- **Dev containers:** `rolecall login` in a dev container asks the tray app on
+  the host to sign in.
+
+rolecall needs the [AWS CLI v2.32 or later](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html),
+because it uses `aws login`.
+
+## Which file to download
 
 Download from [Releases](https://github.com/intercarve/rolecall-releases/releases).
 On Linux, `<arch>` in a file name is `x86_64` or `aarch64` for an AppImage, and
@@ -16,13 +43,14 @@ On Linux, `<arch>` in a file name is `x86_64` or `aarch64` for an AppImage, and
 | `rolecall-linux-<arch>[-qt\|-gtk].tar.gz` | The same three Linux builds as a plain program, for installing by hand |
 | `rolecall-macos-universal.dmg` | macOS 13 or later, Apple silicon or Intel |
 | `rolecall-windows-amd64.zip` | Windows 10 or 11 (64-bit) |
+| `rolecall-cli-linux-amd64`, `rolecall-cli-linux-arm64` | The command line only, for dev containers |
 | `rolecall-browser-extension.zip` | The browser extension, for Chrome, Edge, Brave and other Chromium browsers |
 | `SHA256SUMS` | Every file's checksum |
 
 The other files (`.zsync`, the macOS `.zip` and the loose Windows `.exe` files)
 are what installed copies download when they update; you don't need them.
 
-## Linux: AppImage (recommended)
+## Install on Linux: AppImage (recommended)
 
 1. Download the AppImage for your desktop and processor (table above). The Qt
    and GTK builds use the toolkit already on your system, so they need a
@@ -51,7 +79,7 @@ Budgie, LXQt and waybar have one; on GNOME install the *AppIndicator and
 KStatusNotifierItem Support* extension. Without one, rolecall opens as a normal
 window instead.
 
-## Linux: plain program (`.tar.gz`)
+## Install on Linux: plain program (`.tar.gz`)
 
 Each archive holds one file, `rolecall`. The Qt and GTK ones need the same
 system toolkit as their AppImages. It does **not** update itself: download a new
@@ -66,7 +94,7 @@ rolecall                                        # starts the tray app
 Start at login works from here too (**Settings → Start at login**). There is
 no applications menu entry; use the AppImage if you want one.
 
-## macOS
+## Install on macOS
 
 1. Open `rolecall-macos-universal.dmg` and drag **rolecall** onto
    **Applications**. It is signed and notarized, so it opens without warnings.
@@ -79,7 +107,7 @@ no applications menu entry; use the AppImage if you want one.
 
 It updates itself from here.
 
-## Windows
+## Install on Windows
 
 1. Unzip `rolecall-windows-amd64.zip` somewhere that stays put, for example
    `%LOCALAPPDATA%\Programs\rolecall`. The `rolecall` folder holds
@@ -94,21 +122,161 @@ It updates itself from here, both programs together.
 
 ## Browser extension
 
-The extension keeps rolecall's account tag on AWS sign-in pages, so your
-password manager offers the right login. The easiest way to get it is from the
-app: **Settings → Browser extension → Set up extension…** (or run
-`rolecall extension`), which writes it to a folder and says where. To use the
-download instead:
+Install the extension in each browser profile that your sign-ins open in. It
+does two things on AWS sign-in pages:
 
-1. Unzip `rolecall-browser-extension.zip` into a folder you'll keep (the
-   browser loads it from there).
-2. Open `chrome://extensions` (in Edge, `edge://extensions`) and turn on
-   **Developer mode**.
-3. Click **Load unpacked** and choose that folder.
+- It keeps rolecall's account tag on the page's URL. AWS drops the tag as you
+  move between sign-in pages, and without the tag your password manager
+  offers every AWS login you have.
+- It shows a bar at the top of the page that says which sign-in the page is
+  for and who asked for it: the rolecall app, a command on this computer, or a
+  dev container. A page that an agent or a script opened while you weren't
+  watching then says what it is.
 
-It doesn't update itself: after a rolecall update, set it up again from the app
-(or unzip the new release over the same folder), then click the extension's
-reload button on the extensions page.
+To install it:
+
+1. In rolecall, choose **Settings → Browser extension → Set up extension…**,
+   or run `rolecall extension`. rolecall writes the extension to a folder,
+   shows the folder, and registers itself with Chrome, Chromium, Edge and
+   Brave so that the extension can ask it about sign-ins.
+2. In the browser, open `chrome://extensions` (in Edge, `edge://extensions`),
+   and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder from step 1.
+4. Do steps 2 and 3 again in each browser profile that sign-ins open in.
+
+On macOS, the folder is in your Library folder, which the **Load unpacked**
+picker does not show. Run `rolecall extension ~/rolecall-browser-extension` in
+Terminal, and choose that folder in your home folder instead.
+
+The extension doesn't update itself. After a rolecall update, set it up again
+from the app (or run the same `rolecall extension` command again). Then click
+the extension's reload button on the extensions page, and reload open AWS
+sign-in pages.
+
+The download `rolecall-browser-extension.zip` holds the same extension. If you
+load it from there, still run the setup in step 1 once, because the bar needs
+rolecall registered with the browser. The bar does not work in Flatpak
+browsers, whose sandbox can't start rolecall, or on Windows yet.
+
+## Password manager setup
+
+rolecall opens each sign-in page with `#bw-iam-<account id>` on the URL. A
+password-manager rule that matches the tag offers only the right login.
+
+| Password manager | Works? | What to set on each AWS login |
+|---|---|---|
+| **Bitwarden** | Yes | URI with match detection **Regular expression**: `^https://([a-z0-9-]+\.)?signin\.aws\.amazon\.com/.*bw-iam-123456789012` (root logins: `bw-root-`) |
+| Proton Pass | Probably (untested) | A regex URL rule as for Bitwarden, with the default domain match removed |
+| KeePassXC | Not yet | It needs the tag in the URL path |
+| 1Password, Dashlane, NordPass, RoboForm, Keeper, LastPass | Not yet | They match by host only, so they can't tell AWS logins apart by URL |
+
+Use your account ID in place of `123456789012`. If you use another tag scheme,
+turn off **Settings → Tag sign-in URLs for my password manager**.
+
+## Your AWS config
+
+rolecall works with a plain `~/.aws/config`. A comment directly above a
+console sign-in profile tells it what to expect:
+
+```ini
+# Acme production - account 123456789012, IAM user jane-admin
+[profile acme-prod]
+region = us-east-1
+```
+
+- `account 123456789012`: the account that this profile must sign in to. The
+  password-manager tag uses it too. Without it, rolecall uses the account in
+  `login_session`, but `aws login` rewrites that line after every sign-in, so
+  the comment is safer.
+- `IAM user NAME` (optional, recommended): pins the identity. If a sign-in
+  comes back as anyone else, rolecall logs that session out again and tells
+  you.
+
+The app writes this comment for you when you add or edit a profile. Profiles
+that use `sso_session` are grouped under their SSO session. rolecall does not
+touch profiles with static keys, `role_arn`, `credential_process` and the like.
+
+## Sign-in browser
+
+A sign-in page opens in your default browser, in its last-used profile. If you
+keep each client in its own browser profile, choose the browser and browser
+profile for each console profile and SSO session in **Settings → Sign-in
+browser**, or in the profile's Edit form.
+
+- The list shows the Chrome, Chromium, Edge and Brave installs that have
+  profiles.
+- If the chosen browser or profile is gone, the page opens in the default
+  browser, and rolecall says so.
+- On macOS, rolecall needs **Full Disk Access** (System Settings → Privacy &
+  Security) to list browser profiles, because macOS doesn't let one app read
+  another app's data folder. Without it, Settings says so and has a button
+  that opens that list.
+- `rolecall browsers` lists the browsers and browser profiles that rolecall
+  finds.
+
+## Command line
+
+```
+rolecall                     start the tray app (or show its window)
+rolecall login [NAME]        log in (menu if NAME is omitted; uses fzf if installed)
+rolecall NAME                same as: rolecall login NAME
+rolecall list | -l           profiles and SSO sessions with their state
+rolecall status [--json]     same, in detail (no network calls)
+rolecall check [NAME|--all]  ask AWS who you are signed in as
+rolecall logout NAME         end a session
+rolecall autostart [on|off]  start the tray app at login
+rolecall update [--check]    update to the latest release
+rolecall extension [DIR]     write the browser extension for "Load unpacked"
+rolecall browsers            list browsers and browser profiles
+rolecall version
+```
+
+## In a dev container
+
+A container can't open the host's browser. So in a container,
+`rolecall login NAME` asks the tray app on the host to sign in, and waits until
+the sign-in ends:
+
+```
+$ rolecall login acme-prod
+→ rolecall on the host is signing in to acme-prod (finish it in the browser there)
+arn:aws:iam::123456789012:user/jane-admin
+```
+
+1. Install `rolecall-cli-linux-amd64` or `rolecall-cli-linux-arm64` in the
+   container as `rolecall`. It is a static program with no tray app.
+2. Keep the tray app running on the host.
+
+The container and the host exchange small request and reply files in
+`~/.aws/rolecall/requests`. Dev containers share the host's `~/.aws`, so this
+needs no setup. It works on a Linux host and on a Mac (Colima, Docker Desktop
+and the like). On a Linux host, the container's user needs the host user's
+UID, as dev containers normally have.
+
+The exit status is 0 when the sign-in worked, 1 when it failed (the message
+says why), and 2 when no tray app runs on the host.
+
+## If something goes wrong
+
+- **A sign-in page is slow to open.** **Settings → Recent sign-ins** shows how
+  long the last 5 sign-ins took, in three steps: the AWS command (until it
+  asked rolecall to open the page), rolecall itself, and the browser command.
+  The line also says how rolecall opened the page, and the last line shows
+  which `aws` ran. Send those lines with your report.
+- **AWS shows "400 Bad Request".** The AWS sign-in page can offer a console
+  session that the browser profile already has. Do not choose it: sign in
+  again with your user name and password instead. If you already chose it,
+  choose **Copy sign-in link** on the waiting sign-in in rolecall, and open the
+  link in a private window.
+- **rolecall says the browser signed in as another user.** The browser profile
+  that opened is signed in to another AWS account. Choose the right browser
+  profile in **Settings → Sign-in browser**, or sign out of AWS in that
+  browser profile. Then sign in again.
+- **No bar on an AWS sign-in page.** Reload the page. If the bar is still
+  missing, run the extension setup again (see Browser extension), and click
+  the extension's reload button on the extensions page.
+- **No tray icon on Linux.** See the note about the StatusNotifierItem host
+  under the AppImage install.
 
 ## Checking a download
 
