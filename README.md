@@ -196,6 +196,26 @@ The app writes this comment for you when you add or edit a profile. Profiles
 that use `sso_session` are grouped under their SSO session. rolecall does not
 touch profiles with static keys, `role_arn`, `credential_process` and the like.
 
+## When a session ends
+
+A signed-in session shows when it ends: "expires in about 4.5 hours", and
+"expires in 48 minutes" in its last hour.
+
+- **Console sign-in:** AWS ends the session at most 12 hours after you sign
+  in, and rolecall counts from your sign-in. If your account ends sessions
+  sooner, enter the shorter length in the profile's Edit form (**Session length
+  (hours)**).
+- **SSO session:** the length is the session duration of the AWS access
+  portal, set in IAM Identity Center (8 hours unless your organization changed
+  it). AWS has no way to read it, so rolecall shows only "signed in" until you
+  enter the length in the session's Edit form. It counts from a sign-in that
+  rolecall saw: its own, or an `aws sso login` while the tray app ran.
+
+While the tray app runs, it also asks AWS about every signed-in session, every
+15 minutes by default (**Settings → Sign-in → Check signed-in sessions with
+AWS every**). A session that AWS ended early then shows as expired, and one
+that signed in as someone else shows as a wrong identity.
+
 ## Sign-in browser
 
 A sign-in page opens in your default browser, in its last-used profile. If you
