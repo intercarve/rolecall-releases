@@ -209,12 +209,60 @@ A signed-in session shows when it ends: "expires in about 4.5 hours", and
   portal, set in IAM Identity Center (8 hours unless your organization changed
   it). AWS has no way to read it, so rolecall shows only "signed in" until you
   enter the length in the session's Edit form. It counts from a sign-in that
-  rolecall saw: its own, or an `aws sso login` while the tray app ran.
+  rolecall saw: its own, or an `aws sso login` while the tray app ran. A
+  later sign-in joins the same session, so rolecall keeps the first sign-in
+  time until that session can have ended: after the length you entered, or
+  after 8 hours when you entered none.
 
 While the tray app runs, it also asks AWS about every signed-in session, every
 15 minutes by default (**Settings → Sign-in → Check signed-in sessions with
 AWS every**). A session that AWS ended early then shows as expired, and one
 that signed in as someone else shows as a wrong identity.
+
+To renew a session before it ends, choose **Log in again** in its menu:
+
+- A console sign-in profile gets a new session, which lasts the full length
+  again. You do not have to sign out first.
+- An SSO session keeps its end. The new sign-in joins the session that the
+  browser has with the AWS access portal, and signing out in rolecall does not
+  end that session. The browser shows "Your credentials have been shared
+  successfully" and does not ask for your password.
+
+To renew an SSO session, choose **Renew…** in its menu:
+
+1. A dialog explains the steps. Choose **Open the portal**. rolecall opens the
+   AWS access portal in the session's browser profile.
+2. In the portal, choose **Sign out**.
+3. Go back to rolecall and choose **Sign in**. The sign-in page asks for your
+   password, and the new session lasts the full length.
+
+## Groups
+
+A group signs in several sessions at once, for example all your clients at
+the start of the day.
+
+1. In the session list, open a session's menu and choose **Groups → New group
+   with NAME…**. Give the group a name.
+2. Add each other session from its menu: **Groups → Add to GROUP**.
+3. To sign in, choose **Sign in group: GROUP** in the tray menu, or **Sign in**
+   on the group in **Settings → Groups**.
+
+rolecall then asks AWS about all the sessions of the group at the same time:
+
+- A session that AWS confirms stays as it is.
+- A session that is signed out, expired, or signed in as another user gets a
+  sign-in page, in its own browser and browser profile. Finish each page in
+  the browser.
+- A console sign-in profile that ends within an hour also gets a sign-in page.
+  Its new session lasts the full length again.
+- For an SSO session that ends within an hour, rolecall shows the **Renew…**
+  dialog that "When a session ends" describes, because only you can end its
+  session with the AWS access portal.
+- A session that is busy with a sign-in, a check or a sign-out stays as it is.
+
+A notification says what rolecall did with each session. Rename or delete a
+group in **Settings → Groups**. When you delete a group, its sessions do not
+change.
 
 ## Sign-in browser
 
@@ -284,10 +332,10 @@ says why), and 2 when no tray app runs on the host.
   The line also says how rolecall opened the page, and the last line shows
   which `aws` ran. Send those lines with your report.
 - **AWS shows "400 Bad Request".** The AWS sign-in page can offer a console
-  session that the browser profile already has. Do not choose it: sign in
-  again with your user name and password instead. If you already chose it,
-  choose **Copy sign-in link** on the waiting sign-in in rolecall, and open the
-  link in a private window.
+  session that the browser profile already has. Choosing it usually works,
+  but on one Mac it gave this error. Sign in again with your user name and
+  password instead. If the sign-in in rolecall still waits, choose **Copy
+  sign-in link** on it, and open the link in a private window.
 - **rolecall says the browser signed in as another user.** The browser profile
   that opened is signed in to another AWS account. Choose the right browser
   profile in **Settings → Sign-in browser**, or sign out of AWS in that
