@@ -285,19 +285,80 @@ browser**, or in the profile's Edit form.
 ## Command line
 
 ```
-rolecall                     start the tray app (or show its window)
-rolecall login [NAME]        log in (menu if NAME is omitted; uses fzf if installed)
-rolecall NAME                same as: rolecall login NAME
-rolecall list | -l           profiles and SSO sessions with their state
-rolecall status [--json]     same, in detail (no network calls)
-rolecall check [NAME|--all]  ask AWS who you are signed in as
-rolecall logout NAME         end a session
-rolecall autostart [on|off]  start the tray app at login
-rolecall update [--check]    update to the latest release
-rolecall extension [DIR]     write the browser extension for "Load unpacked"
-rolecall browsers            list browsers and browser profiles
-rolecall version
+rolecall                              start the tray app (or show its window)
+rolecall login [NAME]                 sign in (a menu when NAME is omitted; uses fzf if installed)
+rolecall NAME                         same as: rolecall login NAME
+rolecall login --group GROUP          sign in to every session of a group that needs it
+rolecall groups [--json]              list the groups and their sessions
+rolecall list [--json]                list the profiles and SSO sessions with their state
+rolecall status [--json]              same as: rolecall list (so is rolecall -l)
+rolecall check [NAME|--all] [--json]  ask AWS who you are signed in as
+rolecall logout NAME                  end a session
+rolecall browsers                     list the browsers and profiles sign-ins can open in
+rolecall autostart [on|off]           start the tray app at login (show it if omitted)
+rolecall update [--check]             update to the latest release
+rolecall extension [DIR]              write the browser extension for "Load unpacked"
+rolecall version                      print the version
+rolecall help [COMMAND]               this list, or the help of one command
 ```
+
+`rolecall help COMMAND` gives the options, the output and the exit status of one
+command. If a session has the name of a command, sign in to it with
+`rolecall login NAME`.
+
+### Sign in to a group
+
+`rolecall login --group "Daily Use"` does what **Sign in group** does in the
+tray (see "Groups"). It checks every session of the group with AWS, and opens a
+sign-in page for each one that needs it. Then it waits for the sign-ins and
+prints a result for each session:
+
+```
+$ rolecall login --group "Daily Use"
+→ signing in to acme-prod (finish it in your browser)
+✓ acme-prod            signed in: arn:aws:iam::123456789012:user/jane-admin
+✓ acme-dev             signed in already: arn:aws:iam::444455556666:user/jane-admin
+```
+
+- Each sign-in page waits as long as **Settings** says (5 minutes by default).
+- For an SSO session that ends within an hour, the command prints how to renew
+  it: sign out of the AWS access portal in the browser, then run
+  `rolecall login --new-session NAME`. With `--new-session`, rolecall counts the
+  session's length from the new sign-in.
+- Make and change groups in the tray app. `rolecall groups` lists them.
+
+### In scripts and for coding agents
+
+- **Commands that only read:** `list`, `status`, `groups`, `check`, `browsers`,
+  `version`, `help` and `update --check`. They never open a browser. `list`,
+  `status` and `groups` make no call to AWS, so AWS can have ended a session
+  that looks signed in. `check` asks AWS.
+- **Commands that need a person:** `login` opens a sign-in page, and a person
+  finishes the sign-in. Always give NAME or `--group`, because `rolecall login`
+  alone shows a menu.
+- **`logout`** ends the session for everything on this computer that uses it,
+  and for the dev containers that share its `~/.aws`.
+- **Exit status:** 0 success, 1 failure. The message of a failure is on
+  standard error. `rolecall login` also ends with 2 when no tray app runs on
+  the host of a dev container, and with 130 when the menu is canceled.
+  `check` ends with 1 when AWS did not confirm a session, and `login --group`
+  when a session is not signed in at the end.
+
+`--json` prints an array on standard output, and nothing else there:
+
+| Command | Fields of each entry |
+|---|---|
+| `list --json`, `status --json` | `kind` (`login`: console sign-in profile, `sso`: SSO session), `name`, `state`, `sessionEnds` (when the session ends, if rolecall can tell), `expires` (when the cached credentials expire; the AWS CLI renews them, so the session goes on), `account`, `profiles` (of an SSO session), `warnings` |
+| `check --json` | `kind`, `name`, `ok`, `arn`, `error` |
+| `groups --json` | `name`, `sessions` (entries as in `list --json`), `missing` (sessions that the AWS config no longer has) |
+| `login --group GROUP --json` | `kind`, `name`, `result`, `arn`, `sessionEnds`, `error` |
+
+- `state` is `active`, `renewable` (the AWS CLI renews it on the next use),
+  `expired`, `signed-out`, `wrong-identity` or `unknown`.
+- `result` is `already-signed-in`, `signed-in`, `renewed`, `ends-soon` (signed
+  in, but the SSO session ends within an hour) or `failed`.
+- An empty field can be left out. `login --group --json` prints its progress on
+  standard error.
 
 ## In a dev container
 
@@ -323,6 +384,9 @@ UID, as dev containers normally have.
 
 The exit status is 0 when the sign-in worked, 1 when it failed (the message
 says why), and 2 when no tray app runs on the host.
+
+`login --group`, `login --new-session` and `groups` work only on the host,
+because the host's tray app keeps the groups and the start of SSO sessions.
 
 ## If something goes wrong
 
