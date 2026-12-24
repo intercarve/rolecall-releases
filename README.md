@@ -391,10 +391,13 @@ because the host's tray app keeps the groups and the start of SSO sessions.
 ## If something goes wrong
 
 - **A sign-in page is slow to open.** **Settings → Recent sign-ins** shows how
-  long the last 5 sign-ins took, in three steps: the AWS command (until it
-  asked rolecall to open the page), rolecall itself, and the browser command.
-  The line also says how rolecall opened the page, and the last line shows
-  which `aws` ran. Send those lines with your report.
+  long the last 5 sign-ins took, from your click to the sign-in page. The
+  steps are the start in rolecall, the AWS command (until it asked rolecall to
+  open the page), rolecall's work on the page, the browser command, the
+  browser's start (until it began to load the page), and the page load. The
+  last two steps and the total need the browser extension, version 1.4.0 or
+  later. The line also says how rolecall opened the page, and the last line
+  shows which `aws` ran. Send those lines with your report.
 - **AWS shows "400 Bad Request".** The AWS sign-in page can offer a console
   session that the browser profile already has. Choosing it usually works,
   but on one Mac it gave this error. Sign in again with your user name and
