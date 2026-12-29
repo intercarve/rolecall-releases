@@ -241,11 +241,10 @@ To renew an SSO session, choose **Renew…** in its menu:
 A group signs in several sessions at once, for example all your clients at
 the start of the day.
 
-1. In the session list, open a session's menu and choose **Groups → New group
-   with NAME…**. Give the group a name.
-2. Add each other session from its menu: **Groups → Add to GROUP**.
-3. To sign in, choose **Sign in group: GROUP** in the tray menu, or **Sign in**
-   on the group in **Settings → Groups**.
+1. In the rolecall window, choose **Add → Group of sessions…**.
+2. Give the group a name, check its sessions, and choose **Save**.
+3. To sign in, choose **Log in** on the group, at the top of the window, or
+   **Log in to group GROUP** in the tray menu.
 
 rolecall then asks AWS about all the sessions of the group at the same time:
 
@@ -260,9 +259,15 @@ rolecall then asks AWS about all the sessions of the group at the same time:
   session with the AWS access portal.
 - A session that is busy with a sign-in, a check or a sign-out stays as it is.
 
-A notification says what rolecall did with each session. Rename or delete a
-group in **Settings → Groups**. When you delete a group, its sessions do not
-change.
+A notification says what rolecall did with each session. The group's row shows
+how many of its sessions are signed in, with a check mark on each of them. Its
+button is **Log in** when a session needs a sign-in, **Renew** when one ends
+within an hour, and **Check** when all are signed in. **Check** only asks AWS
+about the sessions, and opens no sign-in page.
+
+To change a group, open its menu and choose **Edit…** or **Delete…**. You can
+also add one session from its menu: **Groups → Add to GROUP**. When you delete
+a group, its sessions do not change.
 
 ## Sign-in browser
 
@@ -308,7 +313,7 @@ command. If a session has the name of a command, sign in to it with
 
 ### Sign in to a group
 
-`rolecall login --group "Daily Use"` does what **Sign in group** does in the
+`rolecall login --group "Daily Use"` does what **Log in to group** does in the
 tray (see "Groups"). It checks every session of the group with AWS, and opens a
 sign-in page for each one that needs it. Then it waits for the sign-ins and
 prints a result for each session:
@@ -325,7 +330,7 @@ $ rolecall login --group "Daily Use"
   it: sign out of the AWS access portal in the browser, then run
   `rolecall login --new-session NAME`. With `--new-session`, rolecall counts the
   session's length from the new sign-in.
-- Make and change groups in the tray app. `rolecall groups` lists them.
+- Make and change groups in the rolecall window. `rolecall groups` lists them.
 
 ### In scripts and for coding agents
 
